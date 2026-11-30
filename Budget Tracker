@@ -1,0 +1,179 @@
+
+
+def set_budget() -> float:
+    """Prompts the user for a budget and returns it. Input must be a valid numerical value and returns it as a float."""
+    budget = -1
+    while budget <= 0:
+        try:
+            budget = float(input("Enter a Monthly Budget: "))
+            if budget <= 0:
+                print("Budget must be greater than 0.")
+        except ValueError:
+            print("Invalid, Enter a number greater than 0.")
+    return budget
+
+def add_expenses(expenses: list) -> None:
+    """Prompts the user for an expense category and amount; the amount must be a valid numerical value. The new category and amount are added in a dictionary and put in the list expenses."""
+
+    category = input("Enter an Expense Category: ")
+    amount = -1
+    while amount <= 0:
+        try:
+            amount = float(input("Enter an Expense Amount: "))
+            if amount <= 0:
+                print("Invalid Amount")
+        except ValueError:
+            print("Enter a Valid Amount Greater Than Zero")
+    expense_d = {"category" : category, "amount" : amount}
+    expenses.append(expense_d)
+
+def view_expenses(expenses: list) -> None:
+    """Checks if expenses list is empty and displays all element of expenses. If the list is empty, it will print a message indicating no expenses."""
+
+    if len(expenses) == 0:
+        print("No Expenses Recorded.")
+    else:
+        for expense in expenses:
+            print("Category:", expense["category"])
+            print("Amount:", expense["amount"])
+
+def delete_expenses(expenses: list) -> None:
+    """Displays the expenses and prompts user to select to delete. User input must be a numerical value representing an expense. The expense deleted will be returned and removed from expenses list. If expenses list is empty, a message indicating no expense is returned."""
+
+    view_expenses(expenses)
+    if len(expenses) == 0:
+        print("No Expenses Recorded.")
+        return
+    choice = int(input("Enter an Expense to Delete (Numerically): "))
+    while choice > len(expenses) or choice < 1:
+        print("Enter a Valid Selection")
+        choice = int(input("Enter an Expense to Delete: "))
+    deleted_expense = expenses.pop(choice - 1)
+    print("Deleted Expense:", deleted_expense["category"])
+
+def calculate_total(expenses: list) -> float:
+    """Calculates and returns total amount spent."""
+
+    total = 0
+    for i in expenses:
+        total += i["amount"]
+    return total
+
+def calculate_remaining(budget: float, total: float) -> float:
+    """Subtracts total spending from budget and returns it."""
+
+    remaining = budget - total
+    return remaining
+
+def category_summary(expenses: list) -> None:
+    """Displays total spending for each category."""
+    category_totals = {}
+    for expense in expenses:
+        category = expense["category"]
+        if category not in category_totals:
+            category_totals[category] = 0
+        category_totals[category] += expense["amount"]
+
+    print("Spending by Category:")
+    if len(category_totals) == 0:
+        print("No Expenses Recorded.")
+    for category in category_totals:
+        print(category, ": $", round(category_totals[category], 2))
+
+
+def check_budget(budget: float, total: float) -> None:
+    """Checks whether spending exceeds the budget."""
+    if total > budget:
+        print("Warning: You are over your budget!")
+    elif total == budget:
+        print("You have reached your budget limit.")
+    else:
+        print("You are within your budget.")
+
+
+def save_data(budget: float, expenses: list) -> None:
+    """Saves the budget and expenses to a text file."""
+    with open("budget_data.txt", "w") as file:
+        file.write(str(budget) + "\n")
+        for expense in expenses:
+            file.write(expense["category"] + "\n")
+            file.write(str(expense["amount"]) + "\n")
+    print("Data saved.")
+
+
+def load_data() -> list:
+    """Loads the saved budget and expenses."""
+    budget = 0.0
+    expenses = []
+    try:
+        with open("budget_data.txt", "r") as file:
+            budget = float(file.readline())
+            category = file.readline()
+            while category != "":
+                amount = float(file.readline())
+                expense = {"category": category.rstrip("\n"), "amount": amount}
+                expenses.append(expense)
+                category = file.readline()
+    except FileNotFoundError:
+        print("No saved data found. Starting a new budget.")
+    except ValueError:
+        print("Saved data is invalid. Starting a new budget.")
+        budget = 0.0
+        expenses = []
+    return [budget, expenses]
+
+
+def display_menu(budget: float, expenses: list) -> None:
+    """Displays the budget information and menu options."""
+    total = calculate_total(expenses)
+    remaining = calculate_remaining(budget, total)
+    print("\n===== MONTHLY BUDGET TRACKER =====")
+    print("Monthly Budget: $", round(budget, 2))
+    print("Total Spent: $", round(total, 2))
+    print("Remaining: $", round(remaining, 2))
+    print("1: Set Monthly Budget")
+    print("2: Add an Expense")
+    print("3: View Expenses")
+    print("4: Delete an Expense")
+    print("5: View Spending Summary")
+    print("6: Save and Exit")
+
+
+def main() -> None:
+    """Runs the budget tracker until the user saves and exits."""
+    saved_data = load_data()
+    budget = saved_data[0]
+    expenses = saved_data[1]
+    user_action = ""
+
+    while user_action != "6":
+        display_menu(budget, expenses)
+        user_action = input("Select an option (1-6): ")
+        if user_action == "1":
+            budget = set_budget()
+        elif user_action == "2":
+            add_expenses(expenses)
+        elif user_action == "3":
+            view_expenses(expenses)
+        elif user_action == "4":
+            try:
+                delete_expenses(expenses)
+            except ValueError:
+                print("Invalid selection. Enter an expense number next time.")
+        elif user_action == "5":
+            total = calculate_total(expenses)
+            remaining = calculate_remaining(budget, total)
+            print("Monthly Budget: $", round(budget, 2))
+            print("Total Spent: $", round(total, 2))
+            print("Remaining: $", round(remaining, 2))
+            category_summary(expenses)
+            check_budget(budget, total)
+        elif user_action == "6":
+            save_data(budget, expenses)
+            print("Goodbye!")
+        else:
+            print("Invalid Option")
+
+
+if __name__ == "__main__":
+    main()
