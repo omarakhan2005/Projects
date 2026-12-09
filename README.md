@@ -38,6 +38,18 @@ A command-line monthly budget manager that tracks expenses, summarizes spending 
 python "Budget Tracker"
 ```
 
+### DNA Profile Matcher
+
+A command-line program that compares DNA sequences from suspect files against a small sample profile. It divides each sequence into three-character codons, counts codons that appear in the sample, and reports whether the profile reaches the match threshold of three codons.
+
+**Features:**
+- Reads DNA sequences from text files
+- Splits sequences into codons
+- Counts matches against the sample codons `GTA`, `GGG`, and `CAC`
+- Reports whether the suspect's profile matches the threshold for further investigation
+
+The program currently checks `suspect1.txt`, `suspect2.txt`, and `suspect3.txt`.
+
 ## Requirements
 
 - Python 3
